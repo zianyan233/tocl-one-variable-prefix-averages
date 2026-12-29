@@ -1,0 +1,24 @@
+{
+  "title": "One variable, two thresholds: model checking prefix averages",
+  "status": "preprint",
+  "date": "2026-12-29",
+  "version": "1.0.0",
+  "authors": [
+    "Yuanhongde Wang"
+  ],
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "license": "LicenseRef-AllRightsReserved-NoClaude",
+  "verification": "Lean 4.37.0, Std, one module, 11 axiom checks. Explicit state paths, prefix sums, forced instruction segments, three semantic equivalences and a two-position arithmetic lemma. The source undecidability theorem is cited; effective coding, the general bit reduction and slope theorem are paper arguments. Exact arithmetic regression and offline PDF build passed.",
+  "problemSources": [
+    {
+      "label": "ACM TOCL 15(4), article 27 (2014) · Boker–Chatterjee–Henzinger–Kupferman",
+      "url": "https://doi.org/10.1145/2629686"
+    },
+    {
+      "label": "Journal author manuscript · Section 1, p. A:3, unnumbered single-variable question",
+      "url": "https://faculty.runi.ac.il/udiboker/files/AccumulativeValuesJ.pdf#page=3"
+    }
+  ],
+  "scope": "[Boker et al., Section 1, p. A:3](https://faculty.runi.ac.il/udiboker/files/AccumulativeValuesJ.pdf#page=3). One numeric variable does not restore decidability. Lean proves the EG, EU and universal LTL simulation equivalences. The bit construction and slope dichotomy are on paper."
+}

@@ -1,0 +1,17 @@
+Local reproduction: sh verify.sh
+Std only
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+'Clock.timing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.total' does not depend on any axioms
+'Clock.ascent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.instruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.reach_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.sync' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.eg_nonhalt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.eu_halt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.ltl_halt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Clock.two_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+integer simulation + two-line offsets: 16807 positions; early halt rejected
+bit simulation (block size, bits): (930, 112530)
+exit=0

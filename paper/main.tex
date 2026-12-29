@@ -1,0 +1,406 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{8.8in}
+\setlength{\topmargin}{-.55in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Avg}{\operatorname{Avg}}
+\newcommand{\Sum}{\operatorname{Sum}}
+\newcommand{\EG}{\mathrm{EG}}
+\newcommand{\EU}[2]{\mathrm{E}[#1\,\mathrm{U}\,#2]}
+\newcommand{\F}{\mathrm{F}}
+\newcommand{\ok}{\mathrm{ok}}
+\newcommand{\halt}{\mathrm{halt}}
+\newcommand{\NN}{\mathbb N}
+\title{One variable, two thresholds:\\model checking prefix averages}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+A single numeric variable does not restore decidability of temporal
+model checking with prefix accumulation. For every two rational
+thresholds strictly between zero and one, even a single bit per state
+suffices as the accumulated value. The formula can be fixed and use
+just one existential globally operator. We encode two counters
+in the length of a prefix at which its average returns
+to a prescribed level. The time to the next return implements a
+multiplication or an exact division. For rational state values we
+obtain a dichotomy: a finite vocabulary of linear prefix tests permits
+decidable CTL* model checking if its boundary lines are parallel;
+two different slopes already give undecidability.
+\end{abstract}
+
+\section{Question and answers}
+Boker, Chatterjee, Henzinger and Kupferman~\cite{bchk} ask whether
+restricting to one numeric variable allows decidable model checking.
+The question is unnumbered, at the end of the negative-results
+paragraph of Section 1 (p.~A:3 of the journal manuscript).
+The corresponding paragraph of the LICS version~\cite{lics} raises
+a different question about eventual permanence and recurrence.
+We address the single-variable question, not that question.
+
+In the journal paper, the simulation in Section 3.4 uses two
+cumulative quantities. Its Boolean encoding in Section 3.5 still
+accumulates two propositions. The caveat immediately before
+Section 3.1 is important: replacing each average comparison by a
+sum comparison can introduce a different variable for each threshold.
+We keep the same variable throughout.
+
+A model is a finite total transition system with a distinguished
+initial state, ordinary propositional labels and a rational value
+$v$ on each state. No fairness assumption is made. On a path
+$s_1s_2\cdots$, write
+\[
+ Z_i=\Sum(v)=\sum_{j=1}^i v(s_j),\qquad \Avg(v)=Z_i/i.
+\]
+Tests at position $i$ include both the initial and the current value.
+Path quantifiers extend the current history; they do not reset the sum.
+Only the indicated tests and ordinary labels are available to formulas.
+In particular, $i$ is not a second variable.
+
+\newpage
+\begin{theorem}\label{th:basic}
+With one integer-valued variable, comparisons of its prefix average
+with $0$ and $570$ suffice for undecidable model checking. This holds
+separately for a fixed formula of each of the following forms:
+\[
+ \EG(\ok\land\neg\halt),\qquad
+ \EU{\ok\land\neg\halt}{\ok\land\halt},\qquad
+ \F(\neg\ok\lor\halt).
+\]
+The last formula has universal LTL semantics. The first two use
+existential paths and the until is strong. Here $\ok$ is a Boolean
+combination of labels and comparisons, and $\halt$ is a label.
+The set of possible values is fixed and outdegree is at most two.
+\end{theorem}
+
+\begin{theorem}\label{th:bool}
+Fix any rationals $0<l<h<1$. Theorem~\ref{th:basic} holds with
+$v\in\{0,1\}$ and only the tests $\Avg(v)\ge l$ and $\Avg(v)\ge h$,
+with suitable fixed Boolean formulas. With only one interior threshold,
+even CTL* is decidable for such average tests.
+\end{theorem}
+
+The restriction is on what may be accumulated, not on the number of
+ordinary propositions. Even their number is bounded independently of
+the machine. The first result answers the question for the grammar
+of~\cite{bchk}: equality and strict comparison are Boolean combinations
+of permitted weak comparisons in either direction.
+Section~\ref{sec:lines} also treats mixtures of sum and average tests.
+None of these results concerns limit averages or contradicts
+decidability for the $\mathrm{EF},\mathrm{EX}$ fragment in~\cite{bchk}.
+
+\section{Using length as a register}
+Use deterministic programs on two natural counters $a,b$. A label
+either stops, increments one counter and jumps, or branches on zero,
+decrementing on the positive branch only. Both branch destinations
+are explicit. Halting from $(0,0)$ is undecidable: the instruction
+set contains the successful-decrement jump model of
+Dudenhefner~\cite[Problem 5 and Theorem 6]{dud}. Direct every missing
+instruction to a stop label, and prepend finite increment chains
+to set the two input counters. The entry label can be chosen freely.
+This avoids any assumption about the power of a machine restricted
+to jumping on \emph{failed} decrement.
+
+After $n$ instructions, represent $(q,a,b)$ by a bottom state with
+control $q$, sum zero and length
+\begin{equation}\label{eq:rep}
+ T=7^n2^a3^b.
+\end{equation}
+The root is a bottom state of value zero and length one. Store
+length modulo six as part of finite control: initialize to one
+and increment cyclically on every transition. At the bottom,
+divisibility by two and three determines both zero tests:
+a counter is zero precisely when its prime does \emph{not} divide $T$.
+No transition queries the sum or the average.
+
+At a nonhalting bottom choose the next control $q'$ and a row $g$
+of the following table deterministically from the instruction and
+the residue. The desired next length is $RT$. Write $d$ for the
+number of descending steps and $-s$ for their state value.
+\[
+\begin{array}{l|r|r|r}
+\text{action}&R&d/T&s\\ \hline
+ a\gets a+1&14&12&95\\
+ b\gets b+1&21&19&60\\
+ \text{zero branch}&7&5&228\\
+ a\gets a-1&7/2&3/2&760\\
+ b\gets b-1&7/3&1/3&3420
+\end{array}
+\]
+All rows have $d=(R-2)T$ and $sd=1140T$. In a division row
+$d$ is integral by the branch test. In every row $RT$ is
+exactly~\eqref{eq:rep} for the updated counters and $n+1$.
+
+\paragraph{The finite structure.}
+Besides bottoms, there are three kinds of states: rise, peak and fall.
+Each carries the plan $(q',g)$. A bottom carries its incoming row
+so that its value is fixed by the state, not by an edge; the root
+uses a separate empty incoming row. Ignoring the automatic
+residue update, the transitions are as follows.
+\begin{itemize}
+\item From a bottom offer rise or peak with the selected plan.
+From rise offer the same two alternatives with the current plan.
+Both destinations have value $1140$.
+\item From peak or fall offer fall with the same plan, or bottom
+with control $q'$ and incoming row $g$. Both destinations have
+value $-s$ from that row.
+\end{itemize}
+At a stopping bottom set $\halt$ and use the zero-branch row with
+unchanged control for totality. No other state has $\halt$.
+The four kind labels are exclusive. They specify $\ok$ by this table:
+\[
+\begin{array}{c|cccc}
+ &\text{bottom}&\text{rise}&\text{peak}&\text{fall}\\ \hline
+ \ok&\Avg(v)=0&\Avg(v)<570&\Avg(v)=570&\Avg(v)>0 .
+\end{array}
+\]
+A peak is the last rising state, and a bottom the last falling
+state. Neither costs an extra transition.
+
+\begin{lemma}\label{lem:force}
+At a nonhalting bottom satisfying~\eqref{eq:rep} with sum zero,
+there is a unique continuation through $\ok$ states up to and including
+the next bottom. It takes exactly $(R-1)T$ transitions. Every shorter
+continuation through $\ok$ states is its prefix.
+\end{lemma}
+\begin{proof}
+After $k\ge1$ rising transitions the sum is $1140k$ and the length
+is $T+k$. The difference from $570(T+k)$ is $570(k-T)$.
+For $k<T$ only rise passes, and for $k=T$ only peak passes.
+This includes $T=1$, when the first move goes straight to peak.
+After $j\ge1$ descending transitions the sum is $1140T-sj=s(d-j)$.
+Only fall passes for $j<d$, and only bottom passes at $d$.
+The number $d$ is a positive integer, so this covers $d=1$ as well.
+The new length is $2T+d=RT$. There is no opportunity to stay in
+either phase forever while passing all tests.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:basic}]
+The root satisfies the invariant. Iterating Lemma~\ref{lem:force}
+gives an infinite path satisfying $\ok\land\neg\halt$ if the machine
+never stops: the segments all have positive length. Conversely, any
+such path must take each complete segment and hence cannot simulate
+a halting computation. For strong until, a halting run gives the
+required prefix, extendible to a path by totality. Any witnessing
+prefix must end at a stopping bottom and must pass the bottom test
+there too. Thus no premature guess of that bottom witnesses until.
+Immediate halting uses the root itself. Finally, the universal LTL
+formula is the negation of the existential globally formula. The
+construction is effective and the formulas do not name instructions.
+\end{proof}
+
+For example, incrementing $b$ at the root leads to length $21$.
+Decrementing it next takes $21$ rising and $7$ descending steps,
+giving length $49$. A path taking a stopping bottom one descending
+step too soon would still have sum $3420$. Omitting $\ok$ at the
+right endpoint of until would allow precisely this error.
+
+\section{One accumulated bit}\label{sec:bit}
+First use rational values strictly between zero and one.
+Choose an integer $K>(1-l)/(1-h)$, and an integer $P$ coprime to
+six with $P>3Kh/l$ (for instance, a sufficiently large $6m+1$).
+Replace $7$ by $P$ in~\eqref{eq:rep}, and use multipliers
+$2P,3P,P,P/2,P/3$ in table order. At a bottom of length $T$ the
+sum is now $lT$, including at the root. Use the following values:
+\[
+ u=\frac{Kh-l}{K-1}\quad\text{on ascent},\qquad
+ w_R=\frac{Rl-Kh}{R-K}\quad\text{on descent}.
+\]
+Indeed $h<u<1$ by the choice of $K$, and $0<w_R<l$ by $Rl>Kh$.
+Replace $0,570$ in the four tests by $l,h$, respectively.
+After $k$ rising steps the difference from the upper threshold line is
+\[
+ lT+ku-h(T+k)=(u-h)(k-(K-1)T).
+\]
+At the peak the length is $KT$. After $j$ descending steps the
+difference from the lower line is
+\[
+ KhT+jw_R-l(KT+j)=(l-w_R)((R-K)T-j).
+\]
+Both crossing times are positive integers on the selected branch.
+This proves the same forced-segment lemma with the new constants.
+
+\begin{lemma}\label{lem:block}
+These tests can be implemented using just one bit and the two
+one-sided comparisons in Theorem~\ref{th:bool}.
+\end{lemma}
+\begin{proof}
+Take a common denominator $M$ of $l,h$ and all state values,
+including the initial $l$. Replace each state of value $x$ by a
+chain of $M$ states with $Mx$ ones, the last bit one. This is
+possible since $0<x<1$; in particular $M\ge2$. Transitions between
+chains reproduce the old edges. The old residue is updated once
+per chain, not once per bit. The root is the first bit of the first
+chain.
+
+Fix $c=p/M$ equal to $l$ or $h$. At the end of block $i$ let $S$
+be the number of ones so far. At the last and penultimate positions,
+respectively, the test $\Avg(v)\ge c$ is equivalent to
+\[
+ S\ge p\,i,\qquad S-1\ge p\,i-p/M\ \Longleftrightarrow\ S>p\,i.
+\]
+The second equivalence uses integrality and $0<p/M<1$.
+The block-end average is exactly the old average. For equality,
+require the test false at the penultimate position and true at the
+last. For strict less require false at the last only, and for strict
+greater require true at the penultimate only.
+Use ordinary labels to specify the required test, polarity or no
+requirement at each position; $\ok$ is their fixed Boolean check.
+Mark $\halt$ only on the last bit of a stopping bottom. In particular
+a successful until prefix must have checked the penultimate position
+of its final block. Infinite paths traverse infinitely many complete
+blocks, so the same replacement works for globally and its dual.
+\end{proof}
+This proves the negative part of Theorem~\ref{th:bool}. The factors
+$K,P,M$ are constants for the chosen thresholds; the model size
+remains linear in the number of program labels.
+
+\section{A slope criterion}\label{sec:lines}
+Consider a fixed finite vocabulary of prefix tests over one rational
+variable. After removing constant tests, each has form
+\begin{equation}\label{eq:line}
+ Z_i\ \bowtie\ a i+b,\qquad \bowtie\ \in\{\le,\ge\},
+ \quad a,b\in\mathbb Q.
+\end{equation}
+For the linear syntax in~\cite{bchk}, collect coefficients and
+multiply average comparisons by $i>0$: sum tests have $a=0$, and
+average tests have $b=0$. Allowing both coefficients in~\eqref{eq:line}
+is convenient for stating the criterion; the lower bounds for the
+original syntax do not need this extra freedom.
+
+\begin{theorem}\label{th:slope}
+If all tests have the same slope, CTL* model checking is decidable.
+If two slopes differ, each of the three model-checking problems in
+Theorem~\ref{th:basic} is undecidable even using just the corresponding
+two tests, with their given orientations.
+\end{theorem}
+\begin{proof}
+\emph{One slope.} With an empty vocabulary use $a=0$.
+Clear denominators by a positive integer $D$ and keep the signed
+integer $x=D(Z_i-ai)$. The initial value is $D(v(s_1)-a)$ and
+a move to $s$ adds the fixed integer $D(v(s)-a)$. Tests now
+compare $x$ with fixed integers. Histories mapping to the same
+$(s,x)$ have identical labelled continuations.
+
+Here is a decision argument using the classical automata theorem for
+monadic second-order logic of one successor (S1S)~\cite{buchi}.
+Encode the configuration graph by finitely many copies of $\NN$,
+one for each control state and sign, with no negative zero. An edge
+within a sign uses a constant shift in magnitude; sign changes
+involve only finitely many magnitudes for each shift. Thus edges
+and labels are S1S definable. Sets of vertices are tuples of monadic
+sets, and adding any finite control preserves this encoding.
+
+Induct on CTL* state formulas. For an existential path quantifier,
+treat maximal state subformulas of its path formula as letters whose
+truth predicates are already defined. Translate the resulting LTL
+condition to a nondeterministic B\"uchi word automaton (equivalently,
+translate the temporal operators to S1S on word positions and apply
+the automata theorem). In the product let a move read the current
+letter. Finite reachability from $x$ to $y$ is monadic: every
+successor-closed set containing $x$ contains $y$. An accepting run
+exists from the initial product vertex $z$ iff there is a set $X$
+containing $z$ such that from each member of $X$ one can reach an
+accepting vertex with a successor in $X$. One direction uses the
+vertices on a run; the other concatenates finite pieces, each with
+at least the final successor step. This is an S1S predicate, with a
+finite disjunction over initial automaton states. Negation handles
+universal paths. Evaluating at the initial configuration proves
+decidability. This also proves the remaining claim of
+Theorem~\ref{th:bool}; for bits, comparisons at endpoints $0,1$
+can additionally be tracked by flags recording whether a zero or
+a one has occurred.
+
+\emph{Two slopes.} Write the two given lines as $a_j i+b_j$,
+$j=0,1$, with $a_0<a_1$. Start with the integer construction of
+Theorem~\ref{th:basic}. Let $z_i$ denote its sum, $t_0=0$,
+$t_1=570$ and $\lambda=2(a_1-a_0)/570$. Each old state needs
+one comparison with one $t_j$. Replace it by two positions
+$2i-1,2i$. At position $2i-e$ ($e=1,0$), prescribe the new sum
+\[
+ Y_{2i-e}=a_j(2i-e)+b_j+\lambda(z_i-t_j i)+\delta_e,
+ \qquad \delta_1=-\lambda/2,\quad\delta_0=\lambda/2.
+\]
+This prescription uses only finite state values. Indeed, it equals
+\[
+ 2a_0 i+\lambda z_i+c_{j,e},\qquad
+ c_{j,e}=b_j-a_j e+\delta_e.
+\]
+Give the first position value $2a_0+\lambda v(s_i)+c_{j,1}-c_{\rm prev}$
+and the second value $c_{j,0}-c_{j,1}$, where $c_{\rm prev}$ is
+zero initially and otherwise the preceding block's final offset.
+Store that offset by finite state splitting. Summation verifies the
+prescription at every position.
+
+Neither position is on the given line because $z_i-t_j i$ is an
+integer. Thus being strictly above the line is the given test or its
+negation, regardless of orientation. It says $z_i>t_j i$ at the
+first position and $z_i\ge t_j i$ at the second. The same local
+checks and final-position halt label as in Lemma~\ref{lem:block}
+give all three reductions.
+\end{proof}
+
+In particular, an arbitrary finite collection of constant sum bounds
+is harmless, as is a single average threshold. A sum bound and a
+nonzero average threshold already suffice for undecidability on
+rational models. This distinction explains why a single test
+$\Avg(v)\ge0$ cannot witness the single-variable lower bound.
+
+\section{Scope and reproducibility}
+Related frequency logics allow percentages of different predicates
+on finite traces~\cite{bm}; general Parikh automata on infinite words
+allow vector constraints~\cite{parikh}. Here the two tests observe
+the same scalar on every prefix. We give no priority claim and no
+classification of controlled resets, limit averages or the separate
+recurrence modalities.
+
+The accompanying \texttt{Key.lean} uses Lean 4.37.0 with \texttt{Std}.
+The program label type is arbitrary; instantiate it by a finite set.
+\texttt{timing} checks the branches and durations,
+\texttt{ascent}, \texttt{descent} and \texttt{instruction} prove
+the forced segments, and \texttt{sync} connects the residue to actual
+state paths. The theorems \texttt{eg\_nonhalt}, \texttt{eu\_halt}
+and \texttt{ltl\_halt} prove the three equivalences of
+Theorem~\ref{th:basic} for explicit infinite paths and inclusive sums.
+\texttt{two\_positions} verifies the block arithmetic in
+Lemma~\ref{lem:block}. Run \texttt{sh verify.sh} for the axiom audit.
+The source undecidability theorem, program encoding and effectiveness
+argument, general bit construction and slope criterion are paper
+arguments, not a mechanized computability proof.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{bchk}
+U. Boker, K. Chatterjee, T. A. Henzinger and O. Kupferman.
+\href{https://doi.org/10.1145/2629686}{Temporal specifications with accumulative values}.
+\emph{ACM Trans. Comput. Logic} 15(4), article 27, 2014.
+\href{https://faculty.runi.ac.il/udiboker/files/AccumulativeValuesJ.pdf\#page=3}{Author manuscript}, Sections 1--3.
+\bibitem{lics}
+U. Boker, K. Chatterjee, T. A. Henzinger and O. Kupferman.
+\href{https://lics.siglog.org/archive/2011/BokerChatterjeeHenz-TemporalSpecificati.html}{Temporal specifications with accumulative values}.
+\emph{LICS}, 43--52, 2011.
+\bibitem{dud}
+A. Dudenhefner.
+\href{https://doi.org/10.4230/LIPIcs.FSCD.2022.16}{Certified decision procedures for two-counter machines}.
+\emph{FSCD}, LIPIcs 228, 16:1--16:18, 2022.
+\bibitem{buchi}
+J. R. B\"uchi. On a decision method in restricted second order
+arithmetic. In \emph{Logic, Methodology and Philosophy of Science:
+Proceedings of the 1960 International Congress}, 1--11, 1962.
+\bibitem{bm}
+B. Bednarczyk and J. Michaliszyn.
+\href{https://arxiv.org/abs/2007.01233}{\lq\lq Most of\rq\rq\ leads to undecidability:
+Failure of adding frequencies to LTL}. arXiv:2007.01233.
+\bibitem{parikh}
+S. Guha, I. Jecker, K. Lehtinen and M. Zimmermann.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2022.40}{Parikh automata over infinite words}.
+\emph{FSTTCS}, LIPIcs 250, article 40, 2022.
+\end{thebibliography}
+\end{document}
