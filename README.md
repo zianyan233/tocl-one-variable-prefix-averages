@@ -1,5 +1,7 @@
 # One variable, two thresholds: model checking prefix averages
 
+[Zenodo DOI](https://doi.org/10.5281/zenodo.25736630)
+
 **Independent preprint · 29 December 2026** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 [Boker et al., Section 1, p. A:3](https://faculty.runi.ac.il/udiboker/files/AccumulativeValuesJ.pdf#page=3). One numeric variable does not restore decidability. Lean proves the EG, EU and universal LTL simulation equivalences. The bit construction and slope dichotomy are on paper.

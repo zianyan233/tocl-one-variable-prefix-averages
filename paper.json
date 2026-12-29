@@ -20,5 +20,7 @@
       "url": "https://faculty.runi.ac.il/udiboker/files/AccumulativeValuesJ.pdf#page=3"
     }
   ],
-  "scope": "[Boker et al., Section 1, p. A:3](https://faculty.runi.ac.il/udiboker/files/AccumulativeValuesJ.pdf#page=3). One numeric variable does not restore decidability. Lean proves the EG, EU and universal LTL simulation equivalences. The bit construction and slope dichotomy are on paper."
+  "scope": "[Boker et al., Section 1, p. A:3](https://faculty.runi.ac.il/udiboker/files/AccumulativeValuesJ.pdf#page=3). One numeric variable does not restore decidability. Lean proves the EG, EU and universal LTL simulation equivalences. The bit construction and slope dichotomy are on paper.",
+  "doi": "10.5281/zenodo.25736630",
+  "zenodoDoi": "10.5281/zenodo.25736630"
 }
